@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clipboard Embed Viewer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      padding: 10px;
+      background: #222;
+      text-align: center;
+      font-weight: bold;
+    }
+    #viewer {
+      flex: 1;
+      border: none;
+      width: 100%;
+    }
+    #error {
+      color: #f55;
+      text-align: center;
+      padding: 20px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>Clipboard Embed Viewer</header>
+  <div id="error"></div>
+  <iframe id="viewer"></iframe>
+
+  <script>
+    async function loadClipboardLink() {
+      try {
+        const text = await navigator.clipboard.readText();
+        console.log("Clipboard:", text);
+
+        // Basic URL check
+        if (text.startsWith("http://") || text.startsWith("https://")) {
+          document.getElementById("viewer").src = text;
+
+          // Wipe clipboard
+          await navigator.clipboard.writeText("");
+          console.log("Clipboard cleared");
+        } else {
+          showError("Clipboard doesn't contain a valid link.");
+        }
+      } catch (err) {
+        showError("Failed to access clipboard: " + err.message);
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById("error").innerText = msg;
+      document.getElementById("error").style.display = "block";
+    }
+
+    // Run once when page loads
+    window.onload = loadClipboardLink;
+  </script>
+</body>
+</html>
